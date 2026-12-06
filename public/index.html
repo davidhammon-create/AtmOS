@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>atmOS</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    textarea { width: 100%; min-height: 6rem; }
+    button { margin-top: 0.75rem; }
+    #answer { white-space: pre-wrap; margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <h1>atmOS</h1>
+  <form id="ask">
+    <label for="prompt">Frage an die KI</label>
+    <textarea id="prompt" name="prompt">Antworte mit einem kurzen deutschen Satz.</textarea>
+    <button type="submit">KI fragen</button>
+  </form>
+  <p id="answer"></p>
+  <script>
+    const form = document.getElementById("ask");
+    const answer = document.getElementById("answer");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const prompt = document.getElementById("prompt").value;
+      answer.textContent = "Frage läuft…";
+      const response = await fetch("/api/ki", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
+      const body = await response.json();
+      answer.textContent = body.text || body.error || "Keine Antwort";
+    });
+  </script>
+</body>
+</html>

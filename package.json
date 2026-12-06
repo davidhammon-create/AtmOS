@@ -1,0 +1,13 @@
+{
+  "name": "atmos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "login": "node scripts/login.mjs"
+  },
+  "dependencies": {
+    "@cursor/sdk": "1.5.5",
+    "zod": "^3.25.76"
+  }
+}
