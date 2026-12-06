@@ -6,7 +6,8 @@
   <style>
     body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
     textarea { width: 100%; min-height: 6rem; }
-    button { margin-top: 0.75rem; }
+    .actions { display: flex; gap: 0.75rem; margin-top: 0.75rem; }
+    button { margin-top: 0; }
     #answer { white-space: pre-wrap; margin-top: 1.5rem; }
   </style>
 </head>
@@ -15,12 +16,45 @@
   <form id="ask">
     <label for="prompt">Frage an die KI</label>
     <textarea id="prompt" name="prompt">Antworte mit einem kurzen deutschen Satz.</textarea>
-    <button type="submit">KI fragen</button>
+    <div class="actions">
+      <button type="submit">KI fragen</button>
+      <button type="button" id="grok-login">Mit Grok anmelden</button>
+    </div>
   </form>
+  <p id="grok-status"></p>
   <p id="answer"></p>
   <script>
     const form = document.getElementById("ask");
     const answer = document.getElementById("answer");
+    const grokStatus = document.getElementById("grok-status");
+    const grokButton = document.getElementById("grok-login");
+
+    function showGrok(body) {
+      if (body.loggedIn) {
+        grokStatus.textContent = body.email ? `Mit Grok angemeldet (${body.email})` : "Mit Grok angemeldet";
+        return;
+      }
+      if (body.verificationUri) {
+        grokStatus.innerHTML = "";
+        grokStatus.append("Öffne ");
+        const link = document.createElement("a");
+        link.href = body.verificationUri;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "die Grok-Anmeldung";
+        grokStatus.append(link);
+        if (body.userCode) grokStatus.append(` und gib den Code ${body.userCode} ein.`);
+        return;
+      }
+      grokStatus.textContent = body.message || body.error || "";
+    }
+
+    grokButton.addEventListener("click", async () => {
+      grokStatus.textContent = "Anmeldung startet…";
+      const response = await fetch("/api/grok/login", { method: "POST" });
+      showGrok(await response.json());
+    });
+    fetch("/api/grok").then((response) => response.json()).then(showGrok).catch(() => {});
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const prompt = document.getElementById("prompt").value;
